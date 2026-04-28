@@ -164,6 +164,27 @@ class Score:
         screen.blit(self.img, self.rct)  # スコアを画面に転送
         
 
+class Explosion:
+    """
+    爆発に関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        self.img1 = pg.image.load("fig/explosion.gif")
+        self.img2 = pg.transform.flip(self.img1, True, True)  # 爆発画像を反転させる
+        self.rct = self.img1.get_rect()
+        self.rct.center = bomb.rct.center  # 爆弾の位置に爆発を表示
+        self.life = 20  # 爆発の寿命（フレーム数）
+    def update(self, screen: pg.Surface):
+        if self.life > 0:
+            if self.life % 2 == 0:
+                screen.blit(self.img1, self.rct)  # 爆発を画面に転送
+            else:
+                screen.blit(self.img2, self.rct)  # 爆発を画面に転送
+            self.life -= 1  # 寿命を減らす
+        else:
+            self = None  # 爆発が寿命を迎えたら消す
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -173,6 +194,7 @@ def main():
     beams = []  # ビームのリストを初期化
     beam = None  # ゲーム初期化時にはビームは存在しない
     score = Score()  # スコアクラスのインスタンスを生成
+    explosions = []  # 爆発のリスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -195,6 +217,7 @@ def main():
                 time.sleep(1)
                 return
         
+        # こうかとんと爆弾の衝突判定
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
                 if bird.rct.colliderect(bomb.rct):
@@ -204,10 +227,12 @@ def main():
                     time.sleep(1)
                     return
 
+        # ビームと爆弾の衝突判定
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
+                        explosions.append(Explosion(bombs[i]))  # 爆発を追加
                         # ビームと爆弾が衝突したら，爆弾を消す
                         bombs[i] = None
                         beams[j] = None
@@ -216,6 +241,7 @@ def main():
         
         bombs = [bomb for bomb in bombs if bomb is not None]  # Noneの爆弾をリストから削除
         beams = [beam for beam in beams if beam is not None]  # Noneのビームをリストから削除
+        explosions = [explosion for explosion in explosions if explosion is not None]  # Noneの爆発をリストから削除
 
         key_lst = pg.key.get_pressed()  
         bird.update(key_lst, screen)
@@ -223,6 +249,8 @@ def main():
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
+        for explosion in explosions:
+            explosion.update(screen)
         score.update(screen)  # スコアを更新して画面に表示
         pg.display.update()
         tmr += 1
