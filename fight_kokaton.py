@@ -26,6 +26,22 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
+def auto(obj_rct: pg.Rect, target_rct: pg.Rect) -> tuple[int, int]:
+    """"
+    ビームが爆弾を追従するための関数
+    引数1 obj_rct：ビームのRect
+    引数2 target_rct：爆弾のRect
+    戻り値：ビームの速度ベクトル（タプル）
+    """
+    diff_x = target_rct.centerx - obj_rct.centerx  # 差ベクトルの計算
+    diff_y = target_rct.centery - obj_rct.centery
+
+    distance = math.sqrt(diff_x**2 + diff_y**2)  # 距離の計算
+    if distance == 0:  # 目標とビームが同じ位置にいる場合の処理
+        return (0, 0)
+    # 速度ベクトルを正規化して返す
+    return (int(diff_x / distance * 5), int(diff_y / distance * 5))
+
 class Bird:
     """
     ゲームキャラクター（こうかとん）に関するクラス
@@ -36,7 +52,7 @@ class Bird:
         pg.K_LEFT: (-5, 0),
         pg.K_RIGHT: (+5, 0),
     }
-    img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # デフォルトのこうかとん（左向き）
     img = pg.transform.flip(img0, True, False)  # デフォルトのこうかとん（右向き）
     imgs = {  # 0度から反時計回りに定義
         (+5, 0): img,  # 右
