@@ -240,14 +240,14 @@ def main():
         # ビームと爆弾の衝突判定
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
-                if beam is not None and bomb is not None:
-                    if beam.rct.colliderect(bomb.rct):
+                if beams[j] is not None and bombs[i] is not None:
+                    if beams[j].rct.colliderect(bombs[i].rct):
                         explosions.append(Explosion(bombs[i]))  # 爆発を追加
                         # ビームと爆弾が衝突したら，爆弾を消す
                         bombs[i] = None
                         beams[j] = None
                         score.score += 1  # スコアを1点加算
-                        pg.display.update()
+                        #   pg.display.update()
         
         bombs = [bomb for bomb in bombs if bomb is not None]  # Noneの爆弾をリストから削除
         beams = [beam for beam in beams if beam is not None]  # Noneのビームをリストから削除
